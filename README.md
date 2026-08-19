@@ -49,14 +49,5 @@ Users → Transactions
 Users → Budgets
 Categories → Transactions
 Categories → Budgets
-
-
-```markdown
-### Relationships
-
-```text
-Users → Transactions
-Users → Budgets
-Categories → Transactions
-Categories → Budgets
 ```
+
