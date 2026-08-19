@@ -1,0 +1,3403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expense Budget Tracker</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ================= AUTH ================= */
+
+        #authSection {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 34px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 28px;
+        }
+
+        .auth-card h2 {
+            margin-bottom: 18px;
+        }
+
+        .auth-form {
+            display: grid;
+            gap: 14px;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5d9df;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .auth-form input:focus {
+            border-color: #333;
+        }
+
+        .primary-btn {
+            width: 100%;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            background: #222;
+            color: white;
+            font-weight: bold;
+        }
+
+        .primary-btn:hover {
+            background: #444;
+        }
+
+        .switch-btn {
+            width: 100%;
+            margin-top: 14px;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            text-decoration: underline;
+        }
+
+        .auth-message {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* ================= DASHBOARD ================= */
+
+        .dashboard {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 18px;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .welcome {
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 9px;
+            background: #d9534f;
+            color: white;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover {
+            background: #c9302c;
+        }
+
+        /* ================= SUMMARY ================= */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-title {
+            color: #777;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        /* ================= SECTIONS ================= */
+
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+        }
+
+        /* ================= FORMS ================= */
+
+        .transaction-form,
+        .budget-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .transaction-form input,
+        .transaction-form select,
+        .budget-form input,
+        .budget-form select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5d9df;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        .transaction-form input:focus,
+        .transaction-form select:focus,
+        .budget-form input:focus,
+        .budget-form select:focus {
+            border-color: #333;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            grid-column: 1 / -1;
+            flex-wrap: wrap;
+        }
+
+        .form-buttons button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        .submit-btn {
+            background: #222;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e9ecef;
+            color: #222;
+        }
+
+        .message {
+            margin-top: 14px;
+            font-weight: bold;
+        }
+
+        /* ================= FILTERS ================= */
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-grid input,
+        .filter-grid select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5d9df;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        .clear-btn,
+        .export-btn {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 9px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .clear-btn {
+            background: #e9ecef;
+            color: #222;
+        }
+
+        .export-btn {
+            background: #222;
+            color: white;
+        }
+
+        .export-btn:hover {
+            background: #444;
+        }
+
+        .filter-status {
+            margin-top: 12px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* ================= BUDGET ================= */
+
+        .budget-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .budget-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .budget-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .budget-month {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #333;
+            transition: width 0.3s ease;
+        }
+
+        .budget-warning {
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        .budget-delete {
+            margin-top: 12px;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 7px;
+            background: #d9534f;
+            color: white;
+        }
+
+        /* ================= CHARTS ================= */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .chart-box {
+            position: relative;
+            width: 100%;
+            height: 400px;
+        }
+
+        /* ================= TABLE ================= */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f8f9fb;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 7px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 7px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .edit-btn {
+            background: #e0a800;
+        }
+
+        .delete-btn {
+            background: #d9534f;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+
+            .charts-grid,
+            .budget-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 800px) {
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .transaction-form,
+            .budget-form,
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .form-buttons {
+                grid-column: auto;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-right {
+                flex-direction: column;
+            }
+
+            .chart-box {
+                height: 300px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- ================================================= -->
+<!-- LOGIN / REGISTER -->
+<!-- ================================================= -->
+
+<div id="authSection">
+
+    <div class="auth-card">
+
+        <div class="logo">
+            💰 Budget Tracker
+        </div>
+
+        <p class="subtitle">
+            Manage your income and expenses easily
+        </p>
+
+
+        <!-- LOGIN -->
+
+        <div id="loginBox">
+
+            <h2>Login</h2>
+
+            <form
+                id="loginForm"
+                class="auth-form">
+
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Email"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Password"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="primary-btn">
+
+                    Login
+
+                </button>
+
+            </form>
+
+
+            <button
+                type="button"
+                class="switch-btn"
+                id="showRegisterButton">
+
+                Don't have an account? Register
+
+            </button>
+
+        </div>
+
+
+        <!-- REGISTER -->
+
+        <div
+            id="registerBox"
+            class="hidden">
+
+            <h2>Create Account</h2>
+
+            <form
+                id="registerForm"
+                class="auth-form">
+
+                <input
+                    type="text"
+                    id="registerName"
+                    placeholder="Full Name"
+                    required
+                >
+
+                <input
+                    type="email"
+                    id="registerEmail"
+                    placeholder="Email"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="registerPassword"
+                    placeholder="Password (minimum 6 characters)"
+                    minlength="6"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="primary-btn">
+
+                    Register
+
+                </button>
+
+            </form>
+
+
+            <button
+                type="button"
+                class="switch-btn"
+                id="showLoginButton">
+
+                Already have an account? Login
+
+            </button>
+
+        </div>
+
+
+        <p
+            id="authMessage"
+            class="auth-message">
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- DASHBOARD -->
+<!-- ================================================= -->
+
+<div
+    id="dashboard"
+    class="dashboard hidden">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>
+            💰 Expense Budget Tracker
+        </h1>
+
+
+        <div class="header-right">
+
+            <span
+                id="welcomeUser"
+                class="welcome">
+            </span>
+
+
+            <button
+                type="button"
+                class="logout-btn"
+                id="logoutButton">
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+
+            <div class="summary-title">
+                Total Income
+            </div>
+
+            <div
+                id="income"
+                class="summary-value">
+                ₹0.00
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-title">
+                Total Expense
+            </div>
+
+            <div
+                id="expense"
+                class="summary-value">
+                ₹0.00
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-title">
+                Current Balance
+            </div>
+
+            <div
+                id="balance"
+                class="summary-value">
+                ₹0.00
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-title">
+                Savings Rate
+            </div>
+
+            <div
+                id="savingsRate"
+                class="summary-value">
+                0%
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ADD / EDIT TRANSACTION -->
+
+    <div class="section">
+
+        <h2 id="formTitle">
+            Add Transaction
+        </h2>
+
+
+        <form
+            id="transactionForm"
+            class="transaction-form">
+
+            <select
+                id="category_id"
+                required>
+
+                <option value="">
+                    Select Category
+                </option>
+
+                <option value="1">Salary</option>
+                <option value="2">Freelance</option>
+                <option value="3">Other Income</option>
+                <option value="4">Food</option>
+                <option value="5">Transport</option>
+                <option value="6">Shopping</option>
+                <option value="7">Bills</option>
+                <option value="8">Entertainment</option>
+                <option value="9">Education</option>
+                <option value="10">Healthcare</option>
+                <option value="11">Other Expense</option>
+
+            </select>
+
+
+            <input
+                type="number"
+                id="amount"
+                placeholder="Amount"
+                min="0"
+                step="0.01"
+                required
+            >
+
+
+            <input
+                type="text"
+                id="description"
+                placeholder="Description"
+                class="full-width"
+                required
+            >
+
+
+            <input
+                type="date"
+                id="transaction_date"
+                required
+            >
+
+
+            <div class="form-buttons">
+
+                <button
+                    type="submit"
+                    class="submit-btn"
+                    id="submitButton">
+
+                    Add Transaction
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="cancel-btn hidden"
+                    id="cancelButton">
+
+                    Cancel Edit
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <p
+            id="message"
+            class="message">
+        </p>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTERS -->
+
+    <div class="section">
+
+        <h2>
+            Search & Filter Transactions
+        </h2>
+
+
+        <div class="filter-grid">
+
+            <input
+                type="text"
+                id="searchFilter"
+                placeholder="Search description or category"
+            >
+
+
+            <select id="categoryFilter">
+
+                <option value="">
+                    All Categories
+                </option>
+
+                <option value="Food">
+                    Food
+                </option>
+
+                <option value="Transport">
+                    Transport
+                </option>
+
+                <option value="Shopping">
+                    Shopping
+                </option>
+
+                <option value="Bills">
+                    Bills
+                </option>
+
+                <option value="Entertainment">
+                    Entertainment
+                </option>
+
+                <option value="Education">
+                    Education
+                </option>
+
+                <option value="Healthcare">
+                    Healthcare
+                </option>
+
+                <option value="Other Expense">
+                    Other Expense
+                </option>
+
+                <option value="Salary">
+                    Salary
+                </option>
+
+                <option value="Freelance">
+                    Freelance
+                </option>
+
+                <option value="Other Income">
+                    Other Income
+                </option>
+
+            </select>
+
+
+            <select id="typeFilter">
+
+                <option value="">
+                    All Types
+                </option>
+
+                <option value="income">
+                    Income
+                </option>
+
+                <option value="expense">
+                    Expense
+                </option>
+
+            </select>
+
+
+            <input
+                type="month"
+                id="monthFilter"
+            >
+
+
+            <button
+                type="button"
+                class="clear-btn"
+                id="clearFiltersButton">
+
+                Clear
+
+            </button>
+
+
+            <button
+                type="button"
+                class="export-btn"
+                id="exportCsvButton">
+
+                Export CSV
+
+            </button>
+
+        </div>
+
+
+        <p
+            id="filterStatus"
+            class="filter-status">
+
+            Showing all transactions
+
+        </p>
+
+    </div>
+
+
+    <!-- MONTHLY BUDGET -->
+
+    <div class="section">
+
+        <h2>
+            Monthly Budget
+        </h2>
+
+
+        <form
+            id="budgetForm"
+            class="budget-form">
+
+
+            <select
+                id="budgetCategory"
+                required>
+
+                <option value="">
+                    Select Expense Category
+                </option>
+
+                <option value="4">Food</option>
+                <option value="5">Transport</option>
+                <option value="6">Shopping</option>
+                <option value="7">Bills</option>
+                <option value="8">Entertainment</option>
+                <option value="9">Education</option>
+                <option value="10">Healthcare</option>
+                <option value="11">Other Expense</option>
+
+            </select>
+
+
+            <input
+                type="number"
+                id="monthlyLimit"
+                placeholder="Monthly Limit"
+                min="1"
+                step="0.01"
+                required
+            >
+
+
+            <input
+                type="month"
+                id="budgetMonth"
+                required
+            >
+
+
+            <div class="form-buttons">
+
+                <button
+                    type="submit"
+                    class="submit-btn">
+
+                    Set Budget
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <p
+            id="budgetMessage"
+            class="message">
+        </p>
+
+
+        <div
+            id="budgetGrid"
+            class="budget-grid">
+        </div>
+
+    </div>
+
+
+    <!-- ANALYTICS -->
+
+    <div class="section">
+
+        <h2>
+            Financial Analytics
+        </h2>
+
+
+        <div class="charts-grid">
+
+            <div>
+
+                <h3
+                    style="margin-bottom: 15px;">
+
+                    Expense by Category
+
+                </h3>
+
+
+                <div class="chart-box">
+
+                    <canvas
+                        id="expenseChart">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+
+            <div>
+
+                <h3
+                    style="margin-bottom: 15px;">
+
+                    Monthly Income vs Expense
+
+                </h3>
+
+
+                <div class="chart-box">
+
+                    <canvas
+                        id="monthlyChart">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSACTION HISTORY -->
+
+    <div class="section">
+
+        <h2>
+            Transaction History
+        </h2>
+
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody
+                    id="transactionTable">
+                </tbody>
+
+            </table>
+
+
+            <div
+                id="emptyMessage"
+                class="empty-message hidden">
+
+                No transactions found.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ================================================= */
+/* DATA */
+/* ================================================= */
+
+const categoryNames = {
+
+    1: "Salary",
+    2: "Freelance",
+    3: "Other Income",
+    4: "Food",
+    5: "Transport",
+    6: "Shopping",
+    7: "Bills",
+    8: "Entertainment",
+    9: "Education",
+    10: "Healthcare",
+    11: "Other Expense"
+
+};
+
+let editingTransactionId = null;
+
+let expenseChart = null;
+
+let monthlyChart = null;
+
+
+/* ================================================= */
+/* DOM READY */
+/* ================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        initializeApp();
+
+    }
+);
+
+
+/* ================================================= */
+/* INITIALIZE */
+/* ================================================= */
+
+function initializeApp() {
+
+    document
+        .getElementById(
+            "showRegisterButton"
+        )
+        .addEventListener(
+            "click",
+            showRegister
+        );
+
+
+    document
+        .getElementById(
+            "showLoginButton"
+        )
+        .addEventListener(
+            "click",
+            showLogin
+        );
+
+
+    document
+        .getElementById(
+            "logoutButton"
+        )
+        .addEventListener(
+            "click",
+            logout
+        );
+
+
+    document
+        .getElementById(
+            "cancelButton"
+        )
+        .addEventListener(
+            "click",
+            cancelEdit
+        );
+
+
+    document
+        .getElementById(
+            "searchFilter"
+        )
+        .addEventListener(
+            "input",
+            loadTransactions
+        );
+
+
+    document
+        .getElementById(
+            "categoryFilter"
+        )
+        .addEventListener(
+            "change",
+            loadTransactions
+        );
+
+
+    document
+        .getElementById(
+            "typeFilter"
+        )
+        .addEventListener(
+            "change",
+            loadTransactions
+        );
+
+
+    document
+        .getElementById(
+            "monthFilter"
+        )
+        .addEventListener(
+            "change",
+            loadTransactions
+        );
+
+
+    document
+        .getElementById(
+            "clearFiltersButton"
+        )
+        .addEventListener(
+            "click",
+            clearFilters
+        );
+
+
+    document
+        .getElementById(
+            "exportCsvButton"
+        )
+        .addEventListener(
+            "click",
+            exportTransactionsToCsv
+        );
+
+
+    document
+        .getElementById(
+            "registerForm"
+        )
+        .addEventListener(
+            "submit",
+            registerUser
+        );
+
+
+    document
+        .getElementById(
+            "loginForm"
+        )
+        .addEventListener(
+            "submit",
+            loginUser
+        );
+
+
+    document
+        .getElementById(
+            "transactionForm"
+        )
+        .addEventListener(
+            "submit",
+            saveTransaction
+        );
+
+
+    document
+        .getElementById(
+            "budgetForm"
+        )
+        .addEventListener(
+            "submit",
+            createBudget
+        );
+
+
+    checkLogin();
+
+}
+
+
+/* ================================================= */
+/* LOGIN / REGISTER UI */
+/* ================================================= */
+
+function showLogin() {
+
+    document
+        .getElementById("authSection")
+        .classList
+        .remove("hidden");
+
+    document
+        .getElementById("dashboard")
+        .classList
+        .add("hidden");
+
+    document
+        .getElementById("loginBox")
+        .classList
+        .remove("hidden");
+
+    document
+        .getElementById("registerBox")
+        .classList
+        .add("hidden");
+
+}
+
+
+function showRegister() {
+
+    document
+        .getElementById("authSection")
+        .classList
+        .remove("hidden");
+
+    document
+        .getElementById("dashboard")
+        .classList
+        .add("hidden");
+
+    document
+        .getElementById("loginBox")
+        .classList
+        .add("hidden");
+
+    document
+        .getElementById("registerBox")
+        .classList
+        .remove("hidden");
+
+}
+
+
+/* ================================================= */
+/* CHECK LOGIN */
+/* ================================================= */
+
+async function checkLogin() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/auth/me"
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (result.logged_in) {
+
+            showDashboard(
+                result.user
+            );
+
+        } else {
+
+            showLogin();
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Login check error:",
+            error
+        );
+
+        showLogin();
+
+    }
+
+}
+
+
+/* ================================================= */
+/* SHOW DASHBOARD */
+/* ================================================= */
+
+function showDashboard(user) {
+
+    document
+        .getElementById("authSection")
+        .classList
+        .add("hidden");
+
+    document
+        .getElementById("dashboard")
+        .classList
+        .remove("hidden");
+
+    document
+        .getElementById("welcomeUser")
+        .textContent =
+        `Hello, ${user.name}`;
+
+
+    loadTransactions();
+
+    loadDashboardSummary();
+
+    loadExpenseChart();
+
+    loadMonthlyChart();
+
+    loadBudgets();
+
+}
+
+
+/* ================================================= */
+/* REGISTER */
+/* ================================================= */
+
+async function registerUser(event) {
+
+    event.preventDefault();
+
+
+    const name =
+        document
+            .getElementById(
+                "registerName"
+            )
+            .value
+            .trim();
+
+
+    const email =
+        document
+            .getElementById(
+                "registerEmail"
+            )
+            .value
+            .trim();
+
+
+    const password =
+        document
+            .getElementById(
+                "registerPassword"
+            )
+            .value;
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/auth/register",
+                {
+                    method:
+                        "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            name,
+                            email,
+                            password
+                        })
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        document
+            .getElementById(
+                "authMessage"
+            )
+            .textContent =
+            result.message ||
+            result.error;
+
+
+        if (response.ok) {
+
+            document
+                .getElementById(
+                    "registerForm"
+                )
+                .reset();
+
+            showLogin();
+
+        }
+
+    } catch (error) {
+
+        document
+            .getElementById(
+                "authMessage"
+            )
+            .textContent =
+            "Registration failed.";
+
+    }
+
+}
+
+
+/* ================================================= */
+/* LOGIN */
+/* ================================================= */
+
+async function loginUser(event) {
+
+    event.preventDefault();
+
+
+    const email =
+        document
+            .getElementById(
+                "loginEmail"
+            )
+            .value
+            .trim();
+
+
+    const password =
+        document
+            .getElementById(
+                "loginPassword"
+            )
+            .value;
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/auth/login",
+                {
+                    method:
+                        "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            email,
+                            password
+                        })
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            document
+                .getElementById(
+                    "authMessage"
+                )
+                .textContent =
+                result.error;
+
+            return;
+
+        }
+
+
+        document
+            .getElementById(
+                "loginForm"
+            )
+            .reset();
+
+
+        document
+            .getElementById(
+                "authMessage"
+            )
+            .textContent = "";
+
+
+        showDashboard(
+            result.user
+        );
+
+
+    } catch (error) {
+
+        document
+            .getElementById(
+                "authMessage"
+            )
+            .textContent =
+            "Login failed.";
+
+    }
+
+}
+
+
+/* ================================================= */
+/* LOGOUT */
+/* ================================================= */
+
+async function logout() {
+
+    try {
+
+        await fetch(
+            "/auth/logout",
+            {
+                method:
+                    "POST"
+            }
+        );
+
+
+        editingTransactionId =
+            null;
+
+
+        showLogin();
+
+
+    } catch (error) {
+
+        console.error(
+            "Logout error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ================================================= */
+/* DASHBOARD SUMMARY */
+/* ================================================= */
+
+async function loadDashboardSummary() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/dashboard/summary"
+            );
+
+
+        if (!response.ok) {
+            return;
+        }
+
+
+        const data =
+            await response.json();
+
+
+        document
+            .getElementById(
+                "income"
+            )
+            .textContent =
+            `₹${Number(
+                data.total_income
+            ).toFixed(2)}`;
+
+
+        document
+            .getElementById(
+                "expense"
+            )
+            .textContent =
+            `₹${Number(
+                data.total_expense
+            ).toFixed(2)}`;
+
+
+        document
+            .getElementById(
+                "balance"
+            )
+            .textContent =
+            `₹${Number(
+                data.balance
+            ).toFixed(2)}`;
+
+
+        document
+            .getElementById(
+                "savingsRate"
+            )
+            .textContent =
+            `${Number(
+                data.savings_rate
+            ).toFixed(2)}%`;
+
+
+    } catch (error) {
+
+        console.error(
+            "Dashboard error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ================================================= */
+/* FILTER URL */
+/* ================================================= */
+
+function buildTransactionUrl() {
+
+    const search =
+        document
+            .getElementById(
+                "searchFilter"
+            )
+            .value
+            .trim();
+
+
+    const category =
+        document
+            .getElementById(
+                "categoryFilter"
+            )
+            .value;
+
+
+    const type =
+        document
+            .getElementById(
+                "typeFilter"
+            )
+            .value;
+
+
+    const month =
+        document
+            .getElementById(
+                "monthFilter"
+            )
+            .value;
+
+
+    const params =
+        new URLSearchParams();
+
+
+    if (search) {
+
+        params.set(
+            "search",
+            search
+        );
+
+    }
+
+
+    if (category) {
+
+        params.set(
+            "category",
+            category
+        );
+
+    }
+
+
+    if (type) {
+
+        params.set(
+            "type",
+            type
+        );
+
+    }
+
+
+    if (month) {
+
+        params.set(
+            "month",
+            month
+        );
+
+    }
+
+
+    const query =
+        params.toString();
+
+
+    if (query) {
+
+        return `/transactions?${query}`;
+
+    }
+
+
+    return "/transactions";
+
+}
+
+
+/* ================================================= */
+/* FILTER STATUS */
+/* ================================================= */
+
+function updateFilterStatus(count) {
+
+    const search =
+        document
+            .getElementById(
+                "searchFilter"
+            )
+            .value
+            .trim();
+
+
+    const category =
+        document
+            .getElementById(
+                "categoryFilter"
+            )
+            .value;
+
+
+    const type =
+        document
+            .getElementById(
+                "typeFilter"
+            )
+            .value;
+
+
+    const month =
+        document
+            .getElementById(
+                "monthFilter"
+            )
+            .value;
+
+
+    const activeFilters = [];
+
+
+    if (search) {
+
+        activeFilters.push(
+            `search="${search}"`
+        );
+
+    }
+
+
+    if (category) {
+
+        activeFilters.push(
+            `category="${category}"`
+        );
+
+    }
+
+
+    if (type) {
+
+        activeFilters.push(
+            `type="${type}"`
+        );
+
+    }
+
+
+    if (month) {
+
+        activeFilters.push(
+            `month="${month}"`
+        );
+
+    }
+
+
+    const status =
+        document
+            .getElementById(
+                "filterStatus"
+            );
+
+
+    if (
+        activeFilters.length === 0
+    ) {
+
+        status.textContent =
+            "Showing all transactions";
+
+    } else {
+
+        status.textContent =
+            `Showing ${count} matching transaction(s)`;
+
+    }
+
+}
+
+
+/* ================================================= */
+/* LOAD TRANSACTIONS */
+/* ================================================= */
+
+async function loadTransactions() {
+
+    try {
+
+        const url =
+            buildTransactionUrl();
+
+
+        const response =
+            await fetch(url);
+
+
+        if (
+            response.status === 401
+        ) {
+
+            showLogin();
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to load transactions"
+            );
+
+        }
+
+
+        const transactions =
+            await response.json();
+
+
+        const table =
+            document.getElementById(
+                "transactionTable"
+            );
+
+
+        const emptyMessage =
+            document.getElementById(
+                "emptyMessage"
+            );
+
+
+        table.innerHTML = "";
+
+
+        updateFilterStatus(
+            transactions.length
+        );
+
+
+        if (
+            transactions.length === 0
+        ) {
+
+            emptyMessage
+                .classList
+                .remove("hidden");
+
+        } else {
+
+            emptyMessage
+                .classList
+                .add("hidden");
+
+        }
+
+
+        transactions.forEach(
+            transaction => {
+
+                const amount =
+                    Number(
+                        transaction.amount
+                    );
+
+
+                const row =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                row.innerHTML = `
+
+                    <td>
+                        ${transaction.id}
+                    </td>
+
+                    <td>
+                        ${
+                            transaction.category
+                            ||
+                            categoryNames[
+                                transaction.category_id
+                            ]
+                            ||
+                            "Unknown"
+                        }
+                    </td>
+
+                    <td>
+                        ₹${amount.toFixed(2)}
+                    </td>
+
+                    <td>
+                        ${
+                            transaction.description
+                            || ""
+                        }
+                    </td>
+
+                    <td>
+                        ${
+                            transaction.transaction_date
+                        }
+                    </td>
+
+                    <td>
+
+                        <div
+                            class="action-buttons">
+
+                            <button
+                                class="edit-btn"
+                                onclick="
+                                    editTransactionById(
+                                        ${transaction.id}
+                                    )
+                                ">
+
+                                Edit
+
+                            </button>
+
+
+                            <button
+                                class="delete-btn"
+                                onclick="
+                                    deleteTransaction(
+                                        ${transaction.id}
+                                    )
+                                ">
+
+                                Delete
+
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                `;
+
+
+                table.appendChild(row);
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Transactions error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ================================================= */
+/* GET TRANSACTION FOR EDIT */
+/* ================================================= */
+
+async function editTransactionById(id) {
+
+    try {
+
+        const response =
+            await fetch(
+                "/transactions"
+            );
+
+
+        if (!response.ok) {
+            return;
+        }
+
+
+        const transactions =
+            await response.json();
+
+
+        const transaction =
+            transactions.find(
+                item =>
+                    Number(item.id) ===
+                    Number(id)
+            );
+
+
+        if (!transaction) {
+
+            alert(
+                "Transaction not found."
+            );
+
+            return;
+
+        }
+
+
+        editTransaction(
+            transaction
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Edit error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ================================================= */
+/* EDIT TRANSACTION */
+/* ================================================= */
+
+function editTransaction(transaction) {
+
+    editingTransactionId =
+        transaction.id;
+
+
+    document
+        .getElementById(
+            "category_id"
+        )
+        .value =
+        transaction.category_id;
+
+
+    document
+        .getElementById(
+            "amount"
+        )
+        .value =
+        transaction.amount;
+
+
+    document
+        .getElementById(
+            "description"
+        )
+        .value =
+        transaction.description
+        || "";
+
+
+    document
+        .getElementById(
+            "transaction_date"
+        )
+        .value =
+        String(
+            transaction.transaction_date
+        )
+        .substring(
+            0,
+            10
+        );
+
+
+    document
+        .getElementById(
+            "formTitle"
+        )
+        .textContent =
+        "Edit Transaction";
+
+
+    document
+        .getElementById(
+            "submitButton"
+        )
+        .textContent =
+        "Update Transaction";
+
+
+    document
+        .getElementById(
+            "cancelButton"
+        )
+        .classList
+        .remove("hidden");
+
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+/* ================================================= */
+/* CANCEL EDIT */
+/* ================================================= */
+
+function cancelEdit() {
+
+    editingTransactionId =
+        null;
+
+
+    document
+        .getElementById(
+            "transactionForm"
+        )
+        .reset();
+
+
+    document
+        .getElementById(
+            "formTitle"
+        )
+        .textContent =
+        "Add Transaction";
+
+
+    document
+        .getElementById(
+            "submitButton"
+        )
+        .textContent =
+        "Add Transaction";
+
+
+    document
+        .getElementById(
+            "cancelButton"
+        )
+        .classList
+        .add("hidden");
+
+}
+
+
+/* ================================================= */
+/* SAVE TRANSACTION */
+/* ================================================= */
+
+async function saveTransaction(event) {
+
+    event.preventDefault();
+
+
+    const body = {
+
+        category_id:
+            parseInt(
+                document
+                    .getElementById(
+                        "category_id"
+                    )
+                    .value
+            ),
+
+        amount:
+            parseFloat(
+                document
+                    .getElementById(
+                        "amount"
+                    )
+                    .value
+            ),
+
+        description:
+            document
+                .getElementById(
+                    "description"
+                )
+                .value
+                .trim(),
+
+        transaction_date:
+            document
+                .getElementById(
+                    "transaction_date"
+                )
+                .value
+
+    };
+
+
+    let url =
+        "/transactions";
+
+
+    let method =
+        "POST";
+
+
+    if (
+        editingTransactionId !== null
+    ) {
+
+        url =
+            `/transactions/${editingTransactionId}`;
+
+        method =
+            "PUT";
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                url,
+                {
+                    method:
+                        method,
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(
+                            body
+                        )
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        document
+            .getElementById(
+                "message"
+            )
+            .textContent =
+            result.message ||
+            result.error;
+
+
+        if (response.ok) {
+
+            cancelEdit();
+
+            loadTransactions();
+
+            loadDashboardSummary();
+
+            loadExpenseChart();
+
+            loadMonthlyChart();
+
+            loadBudgets();
+
+        }
+
+    } catch (error) {
+
+        document
+            .getElementById(
+                "message"
+            )
+            .textContent =
+            "Unable to save transaction.";
+
+    }
+
+}
+
+
+/* ================================================= */
+/* DELETE TRANSACTION */
+/* ================================================= */
+
+async function deleteTransaction(id) {
+
+    if (
+        !confirm(
+            "Are you sure you want to delete this transaction?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/transactions/${id}`,
+                {
+                    method:
+                        "DELETE"
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        document
+            .getElementById(
+                "message"
+            )
+            .textContent =
+            result.message ||
+            result.error;
+
+
+        if (response.ok) {
+
+            loadTransactions();
+
+            loadDashboardSummary();
+
+            loadExpenseChart();
+
+            loadMonthlyChart();
+
+            loadBudgets();
+
+        }
+
+    } catch (error) {
+
+        document
+            .getElementById(
+                "message"
+            )
+            .textContent =
+            "Unable to delete transaction.";
+
+    }
+
+}
+
+
+/* ================================================= */
+/* CLEAR FILTERS */
+/* ================================================= */
+
+function clearFilters() {
+
+    document
+        .getElementById(
+            "searchFilter"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "categoryFilter"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "typeFilter"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "monthFilter"
+        )
+        .value = "";
+
+
+    loadTransactions();
+
+}
+
+
+/* ================================================= */
+/* EXPORT CSV */
+/* ================================================= */
+
+async function exportTransactionsToCsv() {
+
+    try {
+
+        const url =
+            buildTransactionUrl();
+
+
+        const response =
+            await fetch(url);
+
+
+        if (
+            response.status === 401
+        ) {
+
+            showLogin();
+
+            return;
+
+        }
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to export transactions"
+            );
+
+        }
+
+
+        const transactions =
+            await response.json();
+
+
+        if (
+            transactions.length === 0
+        ) {
+
+            alert(
+                "No transactions to export."
+            );
+
+            return;
+
+        }
+
+
+        const headers = [
+            "ID",
+            "Category",
+            "Type",
+            "Amount",
+            "Description",
+            "Date"
+        ];
+
+
+        const rows =
+            transactions.map(
+                transaction => [
+
+                    transaction.id,
+
+                    transaction.category
+                    || "",
+
+                    transaction.type
+                    || "",
+
+                    transaction.amount,
+
+                    transaction.description
+                    || "",
+
+                    transaction.transaction_date
+
+                ]
+            );
+
+
+        const csvLines = [
+
+            headers,
+
+            ...rows
+
+        ].map(
+            row =>
+                row
+                    .map(
+                        value =>
+                            `"${String(
+                                value
+                            ).replace(
+                                /"/g,
+                                '""'
+                            )}"`
+                    )
+                    .join(",")
+        );
+
+
+        const csvContent =
+            csvLines.join("\n");
+
+
+        const blob =
+            new Blob(
+                [csvContent],
+                {
+                    type:
+                        "text/csv;charset=utf-8;"
+                }
+            );
+
+
+        const downloadUrl =
+            URL.createObjectURL(
+                blob
+            );
+
+
+        const link =
+            document.createElement(
+                "a"
+            );
+
+
+        link.href =
+            downloadUrl;
+
+
+        link.download =
+            "budget_transactions.csv";
+
+
+        document
+            .body
+            .appendChild(link);
+
+
+        link.click();
+
+
+        link.remove();
+
+
+        URL.revokeObjectURL(
+            downloadUrl
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "CSV export error:",
+            error
+        );
+
+
+        alert(
+            "Unable to export transactions."
+        );
+
+    }
+
+}
+
+
+/* ================================================= */
+/* EXPENSE CHART */
+/* ================================================= */
+
+async function loadExpenseChart() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/analytics/expenses-by-category"
+            );
+
+
+        if (!response.ok) {
+            return;
+        }
+
+
+        const data =
+            await response.json();
+
+
+        const labels =
+            data.map(
+                item => item.category
+            );
+
+
+        const values =
+            data.map(
+                item => item.total
+            );
+
+
+        const context =
+            document
+                .getElementById(
+                    "expenseChart"
+                )
+                .getContext(
+                    "2d"
+                );
+
+
+        if (expenseChart) {
+
+            expenseChart.destroy();
+
+        }
+
+
+        expenseChart =
+            new Chart(
+                context,
+                {
+
+                    type:
+                        "doughnut",
+
+                    data: {
+
+                        labels:
+                            labels,
+
+                        datasets: [
+
+                            {
+
+                                label:
+                                    "Expenses",
+
+                                data:
+                                    values
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive:
+                            true,
+
+                        maintainAspectRatio:
+                            false,
+
+                        plugins: {
+
+                            legend: {
+
+                                position:
+                                    "bottom"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+
+    } catch (error) {
+
+        console.error(
+            "Expense chart error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ================================================= */
+/* MONTHLY CHART */
+/* ================================================= */
+
+async function loadMonthlyChart() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/analytics/monthly"
+            );
+
+
+        if (!response.ok) {
+            return;
+        }
+
+
+        const data =
+            await response.json();
+
+
+        const labels =
+            data.map(
+                item => item.month
+            );
+
+
+        const income =
+            data.map(
+                item => item.income
+            );
+
+
+        const expense =
+            data.map(
+                item => item.expense
+            );
+
+
+        const context =
+            document
+                .getElementById(
+                    "monthlyChart"
+                )
+                .getContext(
+                    "2d"
+                );
+
+
+        if (monthlyChart) {
+
+            monthlyChart.destroy();
+
+        }
+
+
+        monthlyChart =
+            new Chart(
+                context,
+                {
+
+                    type:
+                        "bar",
+
+                    data: {
+
+                        labels:
+                            labels,
+
+                        datasets: [
+
+                            {
+
+                                label:
+                                    "Income",
+
+                                data:
+                                    income
+
+                            },
+
+                            {
+
+                                label:
+                                    "Expense",
+
+                                data:
+                                    expense
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive:
+                            true,
+
+                        maintainAspectRatio:
+                            false,
+
+                        scales: {
+
+                            y: {
+
+                                beginAtZero:
+                                    true
+
+                            }
+
+                        },
+
+                        plugins: {
+
+                            legend: {
+
+                                position:
+                                    "bottom"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+
+    } catch (error) {
+
+        console.error(
+            "Monthly chart error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ================================================= */
+/* CREATE BUDGET */
+/* ================================================= */
+
+async function createBudget(event) {
+
+    event.preventDefault();
+
+
+    const categoryId =
+        parseInt(
+            document
+                .getElementById(
+                    "budgetCategory"
+                )
+                .value
+        );
+
+
+    const monthlyLimit =
+        parseFloat(
+            document
+                .getElementById(
+                    "monthlyLimit"
+                )
+                .value
+        );
+
+
+    const month =
+        document
+            .getElementById(
+                "budgetMonth"
+            )
+            .value;
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/budgets",
+                {
+
+                    method:
+                        "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            category_id:
+                                categoryId,
+
+                            monthly_limit:
+                                monthlyLimit,
+
+                            month:
+                                month
+
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        document
+            .getElementById(
+                "budgetMessage"
+            )
+            .textContent =
+            result.message ||
+            result.error;
+
+
+        if (response.ok) {
+
+            document
+                .getElementById(
+                    "budgetForm"
+                )
+                .reset();
+
+            loadBudgets();
+
+        }
+
+    } catch (error) {
+
+        document
+            .getElementById(
+                "budgetMessage"
+            )
+            .textContent =
+            "Unable to create budget.";
+
+    }
+
+}
+
+
+/* ================================================= */
+/* LOAD BUDGETS */
+/* ================================================= */
+
+async function loadBudgets() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/budgets"
+            );
+
+
+        if (!response.ok) {
+            return;
+        }
+
+
+        const budgets =
+            await response.json();
+
+
+        const grid =
+            document.getElementById(
+                "budgetGrid"
+            );
+
+
+        grid.innerHTML = "";
+
+
+        budgets.forEach(
+            budget => {
+
+                const spent =
+                    Number(
+                        budget.spent || 0
+                    );
+
+
+                const limit =
+                    Number(
+                        budget.monthly_limit
+                    );
+
+
+                const percent =
+                    limit > 0
+                        ? (
+                            spent /
+                            limit
+                        ) * 100
+                        : 0;
+
+
+                const safePercent =
+                    Math.min(
+                        percent,
+                        100
+                    );
+
+
+                let warning =
+                    "Budget is healthy.";
+
+
+                if (
+                    percent >= 100
+                ) {
+
+                    warning =
+                        "⚠️ Budget exceeded.";
+
+                } else if (
+                    percent >= 80
+                ) {
+
+                    warning =
+                        "⚠️ Budget almost reached.";
+
+                }
+
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "budget-card";
+
+
+                card.innerHTML = `
+
+                    <div
+                        class="budget-header">
+
+                        <div
+                            class="budget-title">
+
+                            ${budget.category}
+
+                        </div>
+
+
+                        <div
+                            class="budget-month">
+
+                            ${budget.month}
+
+                        </div>
+
+                    </div>
+
+
+                    <div>
+
+                        Spent:
+                        ₹${spent.toFixed(2)}
+
+                        /
+
+                        ₹${limit.toFixed(2)}
+
+                    </div>
+
+
+                    <div
+                        class="progress-bar">
+
+                        <div
+                            class="progress-fill"
+                            style="
+                                width:
+                                ${safePercent}%;
+                            ">
+
+                        </div>
+
+                    </div>
+
+
+                    <div>
+
+                        ${percent.toFixed(1)}% used
+
+                    </div>
+
+
+                    <div
+                        class="budget-warning">
+
+                        ${warning}
+
+                    </div>
+
+
+                    <button
+                        class="budget-delete"
+                        onclick="
+                            deleteBudget(
+                                ${budget.id}
+                            )
+                        ">
+
+                        Delete Budget
+
+                    </button>
+
+                `;
+
+
+                grid.appendChild(
+                    card
+                );
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Budget error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ================================================= */
+/* DELETE BUDGET */
+/* ================================================= */
+
+async function deleteBudget(id) {
+
+    if (
+        !confirm(
+            "Delete this budget?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/budgets/${id}`,
+                {
+                    method:
+                        "DELETE"
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        document
+            .getElementById(
+                "budgetMessage"
+            )
+            .textContent =
+            result.message ||
+            result.error;
+
+
+        if (response.ok) {
+
+            loadBudgets();
+
+        }
+
+    } catch (error) {
+
+        document
+            .getElementById(
+                "budgetMessage"
+            )
+            .textContent =
+            "Unable to delete budget.";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
